@@ -1,6 +1,6 @@
 ---
 name: geniffy
-description: Add long-term memory to an app or AI agent with Geniffy (Python and TypeScript SDKs named geniffy, or the REST API). Use when the user wants their app or agent to remember each of its users across sessions, asks to integrate Geniffy, or the code uses GENIFFY_API_KEY, client.space(), context(), ask(), briefing(), session() or memories.add().
+description: Add long-term memory to an app or AI agent with Geniffy (Python and TypeScript SDKs named geniffy, or the REST API). Use when the user wants their app or agent to remember each of its users across sessions, asks to integrate Geniffy, or the code uses GENIFFY_API_KEY, client.space(), wrap(), context(), ask(), briefing(), session() or memories.add().
 ---
 
 # Building with Geniffy
@@ -36,8 +36,13 @@ Do these in order, keep the change small, and match the project's own style.
    `run = mem.session(session_id)` once, then call `run.save(messages)` with the whole conversation after each
    turn; only what is new is sent. Files (PDF, Word .docx): `add_file` / `addFile`. Web pages: `add(url=...)` /
    `add({ url })`.
-5. **Recall before the model answers.** Put `mem.context(question)` above the user's message in the prompt,
-   as it is. It is never empty: when nothing is known it returns a sentence telling the model to say so,
+5. **Recall before the model answers.** Where the app calls the Anthropic or OpenAI SDK itself, wrap that
+   client for the user and the conversation, and use what comes back the same way: `claude =
+   mem.wrap(Anthropic(), session=chat_id)` / `const claude = mem.wrap(new Anthropic(), { session: chatId })`.
+   Before each reply the user's briefing goes in the system prompt, after the app's own; after the final answer
+   the run is saved, tool calls included. Those calls then need no `context()` or `memories.add()` of their
+   own. Streaming goes through `create` with streaming on: see the references for the exact calls. Otherwise,
+   put `mem.context(question)` above the user's message in the prompt, as it is. It is never empty: when nothing is known it returns a sentence telling the model to say so,
    so add no fallback of your own. For a direct answer instead, `mem.ask(question)`; when its `answer` is
    null, say nothing is known. An agent opens each session, and each new task, with
    `mem.briefing(project=..., cue=task)` in its system prompt instead: where things stand, what is due, the
@@ -56,7 +61,8 @@ Do these in order, keep the change small, and match the project's own style.
 
 | The app needs | Use |
 | --- | --- |
-| Memory in its own prompt (most apps) | `context(question)` |
+| Replies from the Anthropic or OpenAI SDK with memory in, and each run saved (most apps) | `space(id).wrap(model_client, session=chat_id)` |
+| Memory in a prompt the app builds itself | `context(question)` |
 | An agent's start of a session or a new task: where things stand, what is due, the rules, what happened | `briefing(project=..., cue=task)` |
 | An agent's or a chat's turns, saved as they go into one memory | `session(session_id).save(messages)` |
 | An answer in words, or a plain "nothing known" | `ask(question)` |
@@ -83,6 +89,15 @@ included, into one memory for the conversation; when the project already uses on
 For LangGraph, Pydantic AI, AutoGen, CrewAI, Agno, Mastra, Google ADK, Microsoft Agent Framework, Strands Agents, Haystack,
 LiveKit, Pipecat, Vapi, Retell, Bolna, WhatsApp, Telegram, Slack, Twilio, Amazon S3, Confluence, GitHub, Gmail, Google Calendar, Google Drive, Linear, Notion, OneDrive, website and Zendesk syncs, the Anthropic, OpenAI and Gemini SDKs, n8n, Zapier and Make, and for the four above without their package, see
 [references/frameworks.md](references/frameworks.md): each has a tested page.
+
+## Coding agents: skills
+
+A coding tool that saves its sessions (the Claude Code plugin does) gets skills: a fix a session proved, with
+its steps, kept and handed back the moment the same error appears. When a command the agent ran fails, send
+the error and the command to `POST /v1/skills/match` with `{"text": "<the error>
+$ <the command>"}` and put
+each `card` that comes back into the agent's context; an unrelated error brings an empty list. `GET /v1/skills`
+lists them. Guide: https://docs.geniffy.com/recall/skills.md
 
 ## References
 

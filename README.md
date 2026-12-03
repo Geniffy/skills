@@ -5,8 +5,8 @@
 # Geniffy skills
 
 Agent Skills that teach coding agents to build with Geniffy. Install one, and your agent knows how to give
-your app a memory of each of its users: the SDK, one space per user, `context()` before the model,
-`memories.add()` after, and the mistakes to avoid.
+your app a memory of each of its users: the SDK, one space per user, one line that wraps the model client
+(or `context()` before the model and `memories.add()` after), skills for coding agents, and the mistakes to avoid.
 
 [![CI](https://github.com/Geniffy/skills/actions/workflows/ci.yml/badge.svg)](https://github.com/Geniffy/skills/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-docs.geniffy.com-1A1814)](https://docs.geniffy.com)

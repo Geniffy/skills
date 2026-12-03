@@ -28,6 +28,29 @@ const prompt = `${context}\n\nUser: Who signs the Lumen renewal?`;
 sentence, `There is nothing stored about this yet. Say so rather than guessing.`: a model reads silence
 as permission to invent.
 
+## One line: wrap your model client
+
+Hand `wrap()` your Anthropic or OpenAI client and use what comes back the same way. Before each reply the user's
+briefing goes in the system prompt, after your own. After the final answer the run is saved, tool calls included.
+
+```ts
+import Anthropic from "@anthropic-ai/sdk";
+import { Geniffy } from "geniffy";
+
+const client = new Geniffy();
+const claude = client.space(user.id).wrap(new Anthropic(), { session: chat.id });
+
+const reply = await claude.messages.create({ model: "claude-opus-5-5", max_tokens: 1024, messages });
+```
+
+- Memory is on `messages.create`, `chat.completions.create` and `responses.create`, with `stream: true` too. The
+  `stream()` helpers start the model before Geniffy can be read, so they are refused rather than left without memory.
+- `session` is the conversation, your chat's id: the history sent with every call is not saved again.
+- A run with tools asks Geniffy once and saves once, when the final answer comes. If Geniffy can't be reached, the
+  reply goes on without memory, and `onError` hears about it.
+- `project: "billing"` keeps the briefing to one project; `remember: false` only reads; `briefing: false` only saves.
+  A client with no space is refused.
+
 ## Three ways to recall
 
 ```ts

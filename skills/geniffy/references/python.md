@@ -23,6 +23,30 @@ mem.sources.wait(source.id)              # learning usually takes a few seconds
 prompt = f"{mem.context('Who signs the Lumen renewal?')}\n\nUser: Who signs the Lumen renewal?"
 ```
 
+## One line: wrap your model client
+
+Hand `wrap()` your Anthropic or OpenAI client and use what comes back the same way. Before each reply the user's
+briefing goes in the system prompt, after your own. After the final answer the run is saved, tool calls included.
+
+```python
+from anthropic import Anthropic
+from geniffy import Geniffy
+
+client = Geniffy()
+claude = client.space(user.id).wrap(Anthropic(), session=chat.id)
+
+reply = claude.messages.create(model="claude-opus-5-5", max_tokens=1024, messages=messages)
+```
+
+- Memory is on `messages.create`, `messages.stream`, `chat.completions.create` and `responses.create`, with
+  `stream=True` too. OpenAI's `stream()` helpers are refused rather than quietly left without memory: use
+  `create(stream=True)`.
+- `session` is the conversation, your chat's id: the history sent with every call is not saved again.
+- A run with tools asks Geniffy once and saves once, when the final answer comes. If Geniffy can't be reached, the
+  reply goes on without memory, and `on_error` hears about it.
+- `project="billing"` keeps the briefing to one project; `remember=False` only reads; `briefing=False` only saves.
+  `AsyncGeniffy` wraps `AsyncAnthropic` and `AsyncOpenAI` the same way. A client with no space is refused.
+
 ## Three ways to recall
 
 ```python

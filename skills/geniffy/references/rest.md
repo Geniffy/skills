@@ -37,6 +37,9 @@ app or device.
 | `GET /v1/sources/{id}` | Whether learning from a source has finished |
 | `GET /v1/export` (with the user's space) | Everything held for one end user, as their own copy |
 | `DELETE /v1/spaces/{space}` | Forget everything held for one end user |
+| `POST /v1/skills/match` with `{"text": "<the error>
+$ <the command>"}` | Skills: the fixes a coding session proved that bear on an error the moment it appears, best first, each with a `card` for the prompt; an unrelated error brings none |
+| `GET /v1/skills` | Every skill, with its steps, how to check it, its proof and the errors it fixed |
 
 ## Responses and errors
 
