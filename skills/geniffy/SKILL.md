@@ -90,14 +90,22 @@ For LangGraph, Pydantic AI, AutoGen, CrewAI, Agno, Mastra, Google ADK, Microsoft
 LiveKit, Pipecat, Vapi, Retell, Bolna, WhatsApp, Telegram, Slack, Twilio, Amazon S3, Confluence, GitHub, Gmail, Google Calendar, Google Drive, Linear, Notion, OneDrive, website and Zendesk syncs, the Anthropic, OpenAI and Gemini SDKs, n8n, Zapier and Make, and for the four above without their package, see
 [references/frameworks.md](references/frameworks.md): each has a tested page.
 
-## Coding agents: skills
+## Skills: what worked, at the moment it is needed
 
-A coding tool that saves its sessions (the Claude Code plugin does) gets skills: a fix a session proved, with
-its steps, kept and handed back the moment the same error appears. When a command the agent ran fails, send
-the error and the command to `POST /v1/skills/match` with `{"text": "<the error>
-$ <the command>"}` and put
-each `card` that comes back into the agent's context; an unrelated error brings an empty list. `GET /v1/skills`
-lists them. Guide: https://docs.geniffy.com/recall/skills.md
+An agent that saves its runs with their tool calls (`session().save()`, `wrap()`, or a coding tool with a Geniffy
+plugin: Claude Code, Cursor, Codex, OpenCode) gets skills: a fix a run proved, with its steps, kept and handed back
+the moment the same error appears. When one of the agent's tools fails, ask for the skills that bear on the error and
+put each `card` into its next prompt; afterwards, say whether the work then passed:
+
+```python
+found = mem.skills.match(error, command=command, project="billing")   # [] when nothing fits
+hint = "\n\n".join(s["card"] for s in found)
+mem.skills.outcome(found[0]["id"], helped=True)                     # False when the same error came back
+```
+
+In TypeScript, `mem.skills.match(error, { command, project })` and `mem.skills.outcome(id, { helped })`; over REST,
+`POST /v1/skills/match` with `{"text": "<the error>\n$ <the command>"}`. An unrelated error brings an empty list.
+`skills.report(month)` tells a month in numbers. Guide: https://docs.geniffy.com/recall/skills.md
 
 ## References
 
