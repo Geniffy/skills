@@ -113,6 +113,7 @@ In TypeScript, `mem.skills.match(error, { command, project })` and `mem.skills.o
 - [references/typescript.md](references/typescript.md): the TypeScript SDK, every call.
 - [references/rest.md](references/rest.md): the REST API, for any other language.
 - [references/frameworks.md](references/frameworks.md): where each framework puts the two calls.
+- [references/agents.md](references/agents.md): connecting a coding agent, with a sign-in or a key limited to one space.
 
 ## Never
 

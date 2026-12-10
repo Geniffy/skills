@@ -19,7 +19,9 @@ beneath it: keep it on the server.
 Name the end user in the `X-Geniffy-Space` header, or as `space` in the body or query string. What a request
 spells out beats the header. Leave both out only for the account owner's own memory; a blank space is
 refused with `bad_space`. `POST /v1/keys` with a space makes a key limited to that one user, for their own
-app or device.
+app or device; `GET /v1/me` with it says `"limited": true`, and any other space is refused with
+`out_of_scope`. Revoking one, `DELETE /v1/keys/{id}`, also names its space, or it is refused with `bad_space`.
+For connecting a coding agent with such a key, see [agents.md](agents.md).
 
 ## The calls an integration needs
 
